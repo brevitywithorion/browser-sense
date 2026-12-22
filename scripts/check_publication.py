@@ -33,13 +33,15 @@ SENSITIVE_SUFFIXES = {".pem", ".p12", ".pfx", ".key", ".sqlite", ".db"}
 # synthetic short tokens. Report categories and file paths, never values.
 SIGNATURES = {
     "private key": re.compile(rb"-----BEGIN (?:OPENSSH |RSA |EC |DSA )?PRIVATE KEY-----"),
-    "GitHub credential": re.compile(rb"gh(?:p|o|u|s|r)_[A-Za-z0-9_]{25,}"),
+    "GitHub credential": re.compile(rb"(?:gh(?:p|o|u|s|r)|github_pat)_[A-Za-z0-9_]{25,}"),
     "OpenAI credential": re.compile(rb"sk-(?:proj-)?[A-Za-z0-9_-]{30,}"),
     "AWS credential": re.compile(rb"AKIA[0-9A-Z]{16}"),
     "Playwright pairing credential": re.compile(
         rb"PLAYWRIGHT_MCP_EXTENSION_TOKEN\s*[:=]\s*['\"]?[A-Za-z0-9_-]{40,}"
     ),
-    "developer home path": re.compile(rb"/(?:Users|home)/[A-Za-z0-9_.-]{2,}/"),
+    "developer home path": re.compile(
+        rb"(?:/(?:Users|home)/[A-Za-z0-9_.-]{2,}/|[A-Za-z]:\\{1,2}Users\\{1,2}[A-Za-z0-9_.-]{2,}\\{1,2})"
+    ),
 }
 
 

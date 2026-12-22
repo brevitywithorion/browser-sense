@@ -437,7 +437,10 @@ class BrowserTestTests(EmptyHome):
         self.assertNotIn("throw err", err)
 
     def test_not_permitted_means_leave_the_sandbox(self):
-        crash = "node:fs:1\n  throw err;\n\nError: EPERM: operation not permitted, lstat 'C:\\Users\\somebody\\AppData'\n"
+        crash = (
+            "node:fs:1\n  throw err;\n\nError: EPERM: operation not permitted, lstat 'C:\\"
+            "Users\\somebody\\AppData'\n"
+        )
         with mock.patch.object(pw.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", crash)):
             self.assertIn("outside the sandbox", self.run_pw("doctor")[2])
             with self.assertRaisesRegex(setup.SetupProblem, "EPERM.*\n.*outside the sandbox"):

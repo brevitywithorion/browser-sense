@@ -2,7 +2,8 @@
 
 Run with `python3 scripts/e2e.py codex_sandbox`. Needs the `codex` command, but no account: `codex sandbox`
 runs one command the way Codex would. It is skipped where Codex is not installed. On Windows,
-CODEX_WINDOWS_SANDBOX=elevated tries the stronger one, which adds accounts to the computer: only for CI.
+CODEX_WINDOWS_SANDBOX=elevated tries the stronger one, which adds accounts to the computer: only for CI,
+and with `--jobs 1`, because each test gives those accounts a new password.
 """
 
 from __future__ import annotations

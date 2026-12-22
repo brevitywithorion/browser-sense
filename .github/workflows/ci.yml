@@ -89,7 +89,8 @@ jobs:
           node-version: '22'
       - run: npm install --global @openai/codex@0.179.0
       - run: mkdir C:\scratch
-      - run: python scripts/e2e.py codex_sandbox
+      # One at a time: the stronger sandbox gives its accounts on this computer a new password each time.
+      - run: python scripts/e2e.py codex_sandbox --jobs 1
 
   setup-page:
     name: The setup page, word for word (${{ matrix.shell }})

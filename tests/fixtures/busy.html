@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Busy fixture</title>
+  <style>
+    body { margin: 0; padding: 40px; font: 16px/1.5 system-ui; }
+    #menu:hover + #items, #items:hover { visibility: visible; }
+    #items { visibility: hidden; }
+  </style>
+</head>
+<body>
+  <button id="post">Post</button> <span id="posts">0</span>
+  <label>Name <input id="name" value="old name"></label>
+  <button id="menu">Menu</button> <button id="items">Settings</button>
+  <script>
+    // Like a big web app: it is always calculating something, it follows the mouse, and what
+    // somebody types is only accepted with the next picture that the browser draws.
+    const work = () => { const end = performance.now() + 700; while (performance.now() < end); setTimeout(work, 500); };
+    window.getBusy = () => { setTimeout(work); };
+    window.seen = [];
+    document.addEventListener('visibilitychange', () => seen.push(document.visibilityState));
+    document.addEventListener('mousemove', () => {});
+    document.getElementById('post').onclick = () => { posts.textContent = +posts.textContent + 1; };
+    let name = 'old name';
+    const field = document.getElementById('name');
+    field.addEventListener('input', () => {
+      const typed = field.value;
+      if (typed) { name = typed; return; }
+      field.value = name;
+      requestAnimationFrame(() => { field.value = name = typed; });
+    });
+  </script>
+</body>
+</html>

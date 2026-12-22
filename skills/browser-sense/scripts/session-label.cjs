@@ -20,8 +20,10 @@ if (process.env.PW_SESSION_LABEL) {
         process.env.PW_SESSION_LABEL, process.env.PW_DIAGNOSTIC_CALL_ID);
       source = lifecycle.instrument(source, recorder);
     }
-    if (process.env.PW_BROWSER_COMPATIBILITY === '1')
+    if (process.env.PW_BROWSER_COMPATIBILITY === '1') {
       source = require('./pw-browser-compatibility.cjs').instrument(source, recorder);
+      source = require('./pw-background-tab.cjs').instrument(source, recorder);
+    }
     if (process.env.PW_ACTION_VISUALS === '1')
       source = require('./pw-action-visuals.cjs').instrument(source, recorder);
     if (process.env.PW_GUIDE === '1')

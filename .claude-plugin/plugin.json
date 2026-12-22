@@ -1,6 +1,6 @@
 {
   "name": "browser-sense",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Lets Claude listen to a web page: you sign in, the page changes, and Claude carries on without being told.",
   "author": {
     "name": "Aryaveer",

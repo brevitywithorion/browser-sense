@@ -522,7 +522,7 @@ class InteractionTests(unittest.TestCase):
         self.assertEqual(output.getvalue(), "Replaced text and submitted.\n")
         generated = run.call_args.args[0]
         self.assertIn("element.clear()", generated)
-        self.assertIn("target did not clear before replacement", generated)
+        self.assertIn("target did not clear before replacement; try `pw fill`", generated)
         self.assertIn("keyboard.type", generated)
         self.assertIn("keyboard.press('Enter')", generated)
         self.assertIn("target is not text-editable", generated)

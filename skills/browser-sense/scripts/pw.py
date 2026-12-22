@@ -684,7 +684,11 @@ def _replace_code(config: dict[str, object]) -> str:
   }});
   await element.clear();
   await page.waitForTimeout(50);
-  if (await currentText() !== '') throw new Error('target did not clear before replacement');
+  // A page can put the old text back for a moment, and accept the empty field a little later.
+  for (let left = 40; await currentText() !== ''; left--) {{
+    if (!left) throw new Error('target did not clear before replacement; try `pw fill`, which sets the text in one step');
+    await page.waitForTimeout(50);
+  }}
   if (config.text) await page.keyboard.type(config.text);
   if (config.submit) await page.keyboard.press('Enter');
   return {{ status: 'replaced', submitted: config.submit }};

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 import unittest
+import urllib.request
 from pathlib import Path
 
 import support
@@ -112,6 +113,55 @@ class OwnChromeE2E(unittest.TestCase):
         self.live.opened = False
         after = self.person("return {box: await look(), title: await page.evaluate(() => document.title)}")
         self.assertEqual(after, {"box": None, "title": "Guide fixture"})
+
+    def the_person_opens_another_tab(self):
+        with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{self.port}/json/new?about:blank", method="PUT")):
+            pass
+
+    def value(self, expression: str):
+        return json.loads(self.ok("--raw", "eval", f"() => {expression}"))
+
+    def quick(self, *args: str) -> str:
+        """A command that hangs is stopped here, so that the test says which one it was."""
+        started = time.monotonic()
+        try:
+            result = self.live.run(*args, timeout=30)
+        except subprocess.TimeoutExpired:
+            self.fail(f"{args[:2]} was still waiting after 30 seconds")
+        self.assertEqual(result.returncode, 0, f"{args[:2]}: {result.stdout[-300:]} {result.stderr[-800:]}")
+        self.assertLess(time.monotonic() - started, 10, f"{args[:2]} took too long")
+        return result.stdout
+
+    def test_the_agent_works_in_a_tab_that_nobody_looks_at(self):
+        """The person is in another tab. There Chrome draws no pictures of the agent's page, holds
+        mouse moves back, and lets a page that calculates a lot wait minutes for its own timers."""
+        self.ok("open", self.live.base + "/busy.html")
+        self.live.opened = True
+        self.the_person_opens_another_tab()
+        self.assertEqual(self.value("document.visibilityState"), "hidden")
+        self.ok("eval", "() => { getBusy(); }")
+        time.sleep(12)  # Chrome starts to save on a hidden page's timers after ten seconds
+
+        self.assertNotIn("fallback", self.quick("click", "#post"))
+        self.assertEqual(self.value("posts.textContent"), "1")
+        self.quick("replace", "#name", "Maya")
+        self.assertEqual(self.value("document.getElementById('name').value"), "Maya")
+        self.quick("hover", "#menu")
+        script = self.live.cwd / "look.js"
+        script.write_text("async page => page.title()", encoding="utf-8")
+        self.assertIn("Busy fixture", self.quick("run-code", f"--filename={script}"))
+
+        # The page only counts as looked at while the agent acts. Otherwise a chat would keep its
+        # notifications to itself for as long as the agent listens. And it is still behind their tab.
+        time.sleep(2)
+        self.assertEqual(self.value("[document.visibilityState, seen.at(-1), seen.includes('visible')]"), ["hidden", "hidden", True])
+
+    def test_a_tab_that_the_person_looks_at_is_left_alone(self):
+        self.ok("open", self.live.base + "/busy.html")
+        self.live.opened = True
+        self.quick("click", "#post")
+        time.sleep(2)
+        self.assertEqual(self.value("[document.visibilityState, posts.textContent, seen]"), ["visible", "1", []])
 
     def test_nothing_keeps_running_when_the_person_quits_chrome(self):
         self.ok("open", self.live.base + "/guide.html")
